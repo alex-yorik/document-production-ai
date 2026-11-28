@@ -7,10 +7,17 @@ on:
 permissions:
   contents: read
 
+# A new push to the same branch supersedes the previous run. On main we never
+# cancel, so the post-merge signal is always complete.
+concurrency:
+  group: qg-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   security:
     name: security
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
       pull-requests: read
@@ -39,6 +46,7 @@ jobs:
   modularity:
     name: modularity
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
